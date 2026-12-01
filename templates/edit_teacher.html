@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Edit Teacher</h1>
+        <p>Update teacher record #{{ teacher.teacher_id }}</p>
+    </div>
+</div>
+
+<div class="system-card">
+    <form method="POST" action="{{ url_for('edit_teacher', teacher_id=teacher.teacher_id) }}">
+        <p>
+            <label for="first_name">First Name</label><br>
+            <input type="text" id="first_name" name="first_name" value="{{ teacher.first_name or '' }}" required>
+        </p>
+
+        <p>
+            <label for="last_name">Last Name</label><br>
+            <input type="text" id="last_name" name="last_name" value="{{ teacher.last_name or '' }}" required>
+        </p>
+
+        <p>
+            <label for="gender">Gender</label><br>
+            <select id="gender" name="gender">
+                <option value="">Select gender</option>
+                <option value="Male" {% if teacher.gender == 'Male' %}selected{% endif %}>Male</option>
+                <option value="Female" {% if teacher.gender == 'Female' %}selected{% endif %}>Female</option>
+            </select>
+        </p>
+
+        <p>
+            <label for="phone">Phone</label><br>
+            <input type="text" id="phone" name="phone" value="{{ teacher.phone or '' }}">
+        </p>
+
+        <p>
+            <label for="email">Email</label><br>
+            <input type="email" id="email" name="email" value="{{ teacher.email or '' }}">
+        </p>
+
+        <p>
+            <label for="subject_specialty">Subject Specialty</label><br>
+            <input type="text" id="subject_specialty" name="subject_specialty" value="{{ teacher.subject_specialty or '' }}">
+        </p>
+
+        <p>
+            <label for="hire_date">Hire Date</label><br>
+            <input type="date" id="hire_date" name="hire_date" value="{{ teacher.hire_date or '' }}">
+        </p>
+
+        <button type="submit" class="submit-btn">Update Teacher</button>
+        <a href="{{ url_for('teachers') }}">Cancel</a>
+    </form>
+</div>
+{% endblock %}

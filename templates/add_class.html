@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Add Class</h1>
+        <p>Create a new class</p>
+    </div>
+</div>
+
+<div class="system-card">
+    <form method="POST" action="{{ url_for('add_class') }}">
+        <p>
+            <label for="class_name">Class Name</label><br>
+            <input type="text" id="class_name" name="class_name" required>
+        </p>
+
+        <p>
+            <label for="section">Section</label><br>
+            <input type="text" id="section" name="section" placeholder="e.g. A, B, Science">
+        </p>
+
+        <p>
+            <label for="teacher_id">Class Teacher</label><br>
+            <select id="teacher_id" name="teacher_id">
+                <option value="">Select teacher (optional)</option>
+                {% for t in teachers %}
+                    <option value="{{ t.teacher_id }}">{{ t.first_name }} {{ t.last_name }}</option>
+                {% endfor %}
+            </select>
+        </p>
+
+        <p>
+            <label for="room_number">Room Number</label><br>
+            <input type="text" id="room_number" name="room_number">
+        </p>
+
+        <p>
+            <label for="capacity">Capacity</label><br>
+            <input type="number" id="capacity" name="capacity" value="40" min="1">
+        </p>
+
+        <button type="submit" class="submit-btn">Save Class</button>
+        <a href="{{ url_for('classes') }}">Cancel</a>
+    </form>
+</div>
+{% endblock %}

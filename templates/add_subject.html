@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Add Subject</h1>
+        <p>Create a new subject</p>
+    </div>
+</div>
+
+<div class="system-card">
+    <form method="POST" action="{{ url_for('add_subject') }}">
+        <p>
+            <label for="subject_name">Subject Name</label><br>
+            <input type="text" id="subject_name" name="subject_name" required>
+        </p>
+
+        <p>
+            <label for="subject_code">Subject Code</label><br>
+            <input type="text" id="subject_code" name="subject_code" placeholder="e.g. MATH101">
+        </p>
+
+        <p>
+            <label for="class_id">Class</label><br>
+            <select id="class_id" name="class_id">
+                <option value="">Select class (optional)</option>
+                {% for c in classes %}
+                    <option value="{{ c.class_id }}">
+                        {{ c.class_name }}{% if c.section %} - {{ c.section }}{% endif %}
+                    </option>
+                {% endfor %}
+            </select>
+        </p>
+
+        <p>
+            <label for="teacher_id">Teacher</label><br>
+            <select id="teacher_id" name="teacher_id">
+                <option value="">Select teacher (optional)</option>
+                {% for t in teachers %}
+                    <option value="{{ t.teacher_id }}">{{ t.first_name }} {{ t.last_name }}</option>
+                {% endfor %}
+            </select>
+        </p>
+
+        <button type="submit" class="submit-btn">Save Subject</button>
+        <a href="{{ url_for('subjects') }}">Cancel</a>
+    </form>
+</div>
+{% endblock %}

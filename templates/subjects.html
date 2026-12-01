@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Subjects</h1>
+        <p>Manage school subjects, classes, and assigned teachers</p>
+    </div>
+    <a href="{{ url_for('add_subject') }}" class="submit-btn">+ Add Subject</a>
+</div>
+
+<div class="system-card">
+    <table width="100%" cellpadding="12" cellspacing="0">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Subject Name</th>
+                <th>Code</th>
+                <th>Class</th>
+                <th>Teacher</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for item in subjects %}
+            <tr>
+                <td>{{ item.subject_id }}</td>
+                <td>{{ item.subject_name }}</td>
+                <td>{{ item.subject_code or '-' }}</td>
+                <td>
+                    {% if item.class_name %}
+                        {{ item.class_name }}{% if item.section %} ({{ item.section }}){% endif %}
+                    {% else %}
+                        Unassigned
+                    {% endif %}
+                </td>
+                <td>
+                    {% if item.first_name or item.last_name %}
+                        {{ item.first_name or '' }} {{ item.last_name or '' }}
+                    {% else %}
+                        Unassigned
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('edit_subject', subject_id=item.subject_id) }}">Edit</a>
+                    <form method="POST"
+                          action="{{ url_for('delete_subject', subject_id=item.subject_id) }}"
+                          onsubmit="return confirm('Delete this subject?');"
+                          style="display:inline;">
+                        <button type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="6">No subjects added yet.</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

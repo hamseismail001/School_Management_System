@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Fees</h1>
+        <p>Manage student tuition, payments, and balances</p>
+    </div>
+    <a href="{{ url_for('add_fee') }}" class="submit-btn">+ Record Fee</a>
+</div>
+
+<div class="system-card">
+    <p>
+        <strong>Total Billed:</strong> ${{ "%.2f"|format(total_due) }} &nbsp;|&nbsp;
+        <strong>Total Collected:</strong> ${{ "%.2f"|format(total_paid) }} &nbsp;|&nbsp;
+        <strong>Outstanding Balance:</strong> ${{ "%.2f"|format(total_balance) }}
+    </p>
+</div>
+
+<div class="system-card">
+    <table width="100%" cellpadding="12" cellspacing="0">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Student</th>
+                <th>Fee Type</th>
+                <th>Amount Due</th>
+                <th>Amount Paid</th>
+                <th>Balance</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Method</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for f in fees %}
+            {% set balance = (f.amount_due or 0) - (f.amount_paid or 0) %}
+            <tr>
+                <td>{{ f.fee_id }}</td>
+                <td>{{ f.first_name }} {{ f.last_name }}</td>
+                <td>{{ f.fee_type }}</td>
+                <td>${{ "%.2f"|format(f.amount_due or 0) }}</td>
+                <td>${{ "%.2f"|format(f.amount_paid or 0) }}</td>
+                <td>${{ "%.2f"|format(balance) }}</td>
+                <td>{{ f.status }}</td>
+                <td>{{ f.payment_date or '-' }}</td>
+                <td>{{ f.payment_method or '-' }}</td>
+                <td>
+                    <a href="{{ url_for('edit_fee', fee_id=f.fee_id) }}">Edit</a>
+                    <form method="POST"
+                          action="{{ url_for('delete_fee', fee_id=f.fee_id) }}"
+                          onsubmit="return confirm('Delete this fee record?');"
+                          style="display:inline;">
+                        <button type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="10">No fee records added yet.</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

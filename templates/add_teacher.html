@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Add Teacher</h1>
+        <p>Register a new teaching staff member</p>
+    </div>
+</div>
+
+<div class="system-card">
+    <form method="POST" action="{{ url_for('add_teacher') }}">
+        <p>
+            <label for="first_name">First Name</label><br>
+            <input type="text" id="first_name" name="first_name" required>
+        </p>
+
+        <p>
+            <label for="last_name">Last Name</label><br>
+            <input type="text" id="last_name" name="last_name" required>
+        </p>
+
+        <p>
+            <label for="gender">Gender</label><br>
+            <select id="gender" name="gender">
+                <option value="">Select gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+            </select>
+        </p>
+
+        <p>
+            <label for="phone">Phone</label><br>
+            <input type="text" id="phone" name="phone">
+        </p>
+
+        <p>
+            <label for="email">Email</label><br>
+            <input type="email" id="email" name="email">
+        </p>
+
+        <p>
+            <label for="subject_specialty">Subject Specialty</label><br>
+            <input type="text" id="subject_specialty" name="subject_specialty">
+        </p>
+
+        <p>
+            <label for="hire_date">Hire Date</label><br>
+            <input type="date" id="hire_date" name="hire_date">
+        </p>
+
+        <button type="submit" class="submit-btn">Save Teacher</button>
+        <a href="{{ url_for('teachers') }}">Cancel</a>
+    </form>
+</div>
+{% endblock %}

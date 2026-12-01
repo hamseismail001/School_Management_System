@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Examinations</h1>
+        <p>Schedule exams and record student scores</p>
+    </div>
+    <a href="{{ url_for('add_exam') }}" class="submit-btn">+ Add Exam</a>
+</div>
+
+<div class="system-card">
+    <table width="100%" cellpadding="12" cellspacing="0">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Exam Name</th>
+                <th>Class</th>
+                <th>Subject</th>
+                <th>Date</th>
+                <th>Max Marks</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for ex in exams %}
+            <tr>
+                <td>{{ ex.exam_id }}</td>
+                <td>{{ ex.exam_name }}</td>
+                <td>
+                    {% if ex.class_name %}
+                        {{ ex.class_name }}{% if ex.section %} ({{ ex.section }}){% endif %}
+                    {% else %}
+                        All Classes
+                    {% endif %}
+                </td>
+                <td>{{ ex.subject_name or 'General' }}</td>
+                <td>{{ ex.exam_date or '-' }}</td>
+                <td>{{ ex.max_marks }}</td>
+                <td>
+                    <a href="{{ url_for('exam_scores', exam_id=ex.exam_id) }}">Enter Scores</a>
+                    <form method="POST"
+                          action="{{ url_for('delete_exam', exam_id=ex.exam_id) }}"
+                          onsubmit="return confirm('Delete this exam and all its scores?');"
+                          style="display:inline;">
+                        <button type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="7">No exams created yet.</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

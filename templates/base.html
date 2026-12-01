@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Al-Irshaad Secondary School</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <div class="school-logo">
+        <i class="fas fa-graduation-cap"></i>
+        <h2>AL-IRSHAAD</h2>
+        <p>SECONDARY SCHOOL</p>
+    </div>
+
+    <div class="menu">
+        <a href="{{ url_for('dashboard') }}" class="{% if request.path == '/' %}active{% endif %}">
+            <i class="fas fa-home"></i> Dashboard
+        </a>
+        <a href="{{ url_for('students') }}" class="{% if '/student' in request.path %}active{% endif %}">
+            <i class="fas fa-user-graduate"></i> Students
+        </a>
+        <a href="{{ url_for('teachers') }}" class="{% if '/teacher' in request.path %}active{% endif %}">
+            <i class="fas fa-chalkboard-teacher"></i> Teachers
+        </a>
+        <a href="{{ url_for('classes') }}" class="{% if '/class' in request.path %}active{% endif %}">
+            <i class="fas fa-school"></i> Classes
+        </a>
+        <a href="{{ url_for('attendance') }}" class="{% if '/attendance' in request.path %}active{% endif %}">
+    <i class="fas fa-calendar-check"></i> Attendance
+</a>
+        <a href="{{ url_for('subjects') }}" class="{% if '/subject' in request.path %}active{% endif %}">
+            <i class="fas fa-book"></i> Subjects
+        </a>
+       <a href="{{ url_for('exams') }}" class="{% if '/exam' in request.path %}active{% endif %}">
+    <i class="fas fa-file-alt"></i> Examinations
+</a>
+        <a href="{{ url_for('fees') }}" class="{% if '/fee' in request.path %}active{% endif %}">
+    <i class="fas fa-money-bill-wave"></i> Fees
+</a>
+        <a href="{{ url_for('reports') }}" class="{% if '/reports' in request.path %}active{% endif %}">
+    <i class="fas fa-chart-bar"></i> Reports
+</a>
+
+
+    </div>
+
+    <div class="sidebar-footer">
+        School Administration
+    </div>
+
+</div>
+
+<div class="main-content">
+
+    <header class="topbar">
+        <div>
+            <h3>School Administration</h3>
+            <p>Al-Irshaad Management Portal</p>
+        </div>
+
+        <div class="admin-profile">
+            <i class="fas fa-user-circle"></i>
+            Administrator
+        </div>
+    </header>
+
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer>
+        &copy; 2026 Al-Irshaad Secondary School.
+        All Rights Reserved.
+    </footer>
+
+</div>
+
+</body>
+</html>

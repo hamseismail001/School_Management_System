@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Attendance</h1>
+        <p>Mark and review daily student attendance</p>
+    </div>
+</div>
+
+<div class="system-card">
+    <form method="GET" action="{{ url_for('attendance') }}">
+        <p>
+            <label for="filter_class">Class</label><br>
+            <select id="filter_class" name="class_id">
+                {% for c in classes %}
+                    <option value="{{ c.class_id }}" {% if selected_class_id == (c.class_id | string) %}selected{% endif %}>
+                        {{ c.class_name }}{% if c.section %} - {{ c.section }}{% endif %}
+                    </option>
+                {% endfor %}
+            </select>
+        </p>
+
+        <p>
+            <label for="filter_subject">Subject (Optional)</label><br>
+            <select id="filter_subject" name="subject_id">
+                <option value="">All / General</option>
+                {% for sub in subjects %}
+                    <option value="{{ sub.subject_id }}" {% if selected_subject_id == (sub.subject_id | string) %}selected{% endif %}>
+                        {{ sub.subject_name }}{% if sub.subject_code %} ({{ sub.subject_code }}){% endif %}
+                    </option>
+                {% endfor %}
+            </select>
+        </p>
+
+        <p>
+            <label for="filter_date">Date</label><br>
+            <input type="date" id="filter_date" name="attendance_date" value="{{ selected_date }}">
+        </p>
+
+        <button type="submit" class="submit-btn">Filter / Load</button>
+    </form>
+</div>
+
+<div class="system-card">
+    <h2>Mark Attendance ({{ selected_date }})</h2>
+    <form method="POST" action="{{ url_for('attendance') }}">
+        <input type="hidden" name="class_id" value="{{ selected_class_id }}">
+        <input type="hidden" name="subject_id" value="{{ selected_subject_id }}">
+        <input type="hidden" name="attendance_date" value="{{ selected_date }}">
+
+        <table width="100%" cellpadding="12" cellspacing="0">
+            <thead>
+                <tr>
+                    <th>Student ID</th>
+                    <th>Student Name</th>
+                    <th>Status</th>
+                    <th>Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for st in students %}
+                {% set existing = existing_map.get(st.student_id) %}
+                {% set current_status = existing.status if existing else 'Present' %}
+                <tr>
+                    <td>{{ st.student_id }}</td>
+                    <td>{{ st.first_name }} {{ st.last_name }}</td>
+                    <td>
+                        <select name="status_{{ st.student_id }}">
+                            {% for opt in ['Present', 'Absent', 'Late', 'Excused'] %}
+                                <option value="{{ opt }}" {% if current_status == opt %}selected{% endif %}>{{ opt }}</option>
+                            {% endfor %}
+                        </select>
+                    </td>
+                    <td>
+                        <input type="text"
+                               name="remarks_{{ st.student_id }}"
+                               value="{{ existing.remarks if existing and existing.remarks else '' }}"
+                               placeholder="Optional note">
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4">No students available. Add students first.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+        {% if students and selected_class_id %}
+            <br>
+            <button type="submit" class="submit-btn">Save Attendance</button>
+        {% endif %}
+    </form>
+</div>
+
+<div class="system-card">
+    <h2>Recorded Attendance</h2>
+    <table width="100%" cellpadding="12" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Student</th>
+                <th>Class</th>
+                <th>Subject</th>
+                <th>Status</th>
+                <th>Remarks</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for r in records %}
+            <tr>
+                <td>{{ r.attendance_date }}</td>
+                <td>{{ r.student_first }} {{ r.student_last }}</td>
+                <td>{{ r.class_name }}{% if r.section %} ({{ r.section }}){% endif %}</td>
+                <td>{{ r.subject_name or 'General' }}</td>
+                <td>{{ r.status }}</td>
+                <td>{{ r.remarks or '-' }}</td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="6">No attendance records for this filter yet.</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

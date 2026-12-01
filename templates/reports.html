@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Reports</h1>
+        <p>Attendance, fee collection, and examination summaries</p>
+    </div>
+    <button type="button" class="submit-btn" onclick="window.print()">Print Report</button>
+</div>
+
+<div class="system-card">
+    <a href="{{ url_for('reports', type='overview') }}" class="submit-btn">All Reports</a>
+    <a href="{{ url_for('reports', type='attendance') }}">Attendance</a>
+    <a href="{{ url_for('reports', type='fees') }}">Fees</a>
+    <a href="{{ url_for('reports', type='exams') }}">Examinations</a>
+</div>
+
+{% if report_type in ['overview', 'attendance'] %}
+<div class="system-card">
+    <h2>Attendance Report</h2>
+    <table width="100%" cellpadding="12" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Total Days</th>
+                <th>Present</th>
+                <th>Absent</th>
+                <th>Late</th>
+                <th>Excused</th>
+                <th>Attendance %</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for r in attendance_rows %}
+            {% set total = r.total_days or 0 %}
+            {% set present = r.present_count or 0 %}
+            {% set pct = (present / total * 100) if total > 0 else 0 %}
+            <tr>
+                <td>{{ r.first_name }} {{ r.last_name }}</td>
+                <td>{{ total }}</td>
+                <td>{{ present }}</td>
+                <td>{{ r.absent_count or 0 }}</td>
+                <td>{{ r.late_count or 0 }}</td>
+                <td>{{ r.excused_count or 0 }}</td>
+                <td>{% if total > 0 %}{{ "%.1f"|format(pct) }}%{% else %}-{% endif %}</td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="7">No attendance data available yet.</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if report_type in ['overview', 'fees'] %}
+<div class="system-card">
+    <h2>Fee Collection Report</h2>
+    <p>
+        <strong>Total Billed:</strong> ${{ "%.2f"|format(fee_summary.total_due) }} &nbsp;|&nbsp;
+        <strong>Total Collected:</strong> ${{ "%.2f"|format(fee_summary.total_paid) }} &nbsp;|&nbsp;
+        <strong>Total Balance:</strong> ${{ "%.2f"|format(fee_summary.total_balance) }}
+    </p>
+    <table width="100%" cellpadding="12" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Total Billed</th>
+                <th>Total Paid</th>
+                <th>Balance Due</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for f in fee_rows %}
+            <tr>
+                <td>{{ f.first_name }} {{ f.last_name }}</td>
+                <td>${{ "%.2f"|format(f.total_due or 0) }}</td>
+                <td>${{ "%.2f"|format(f.total_paid or 0) }}</td>
+                <td>${{ "%.2f"|format(f.balance or 0) }}</td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="4">No fee records available yet.</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if report_type in ['overview', 'exams'] %}
+<div class="system-card">
+    <h2>Examination Results Report</h2>
+    <table width="100%" cellpadding="12" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Exam</th>
+                <th>Subject</th>
+                <th>Student</th>
+                <th>Marks Obtained</th>
+                <th>Max Marks</th>
+                <th>Grade</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for ex in exam_rows %}
+            <tr>
+                <td>{{ ex.exam_name }}</td>
+                <td>{{ ex.subject_name or 'General' }}</td>
+                <td>{{ ex.first_name }} {{ ex.last_name }}</td>
+                <td>{{ ex.marks_obtained }}</td>
+                <td>{{ ex.max_marks }}</td>
+                <td>{{ ex.grade or '-' }}</td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="6">No exam results recorded yet.</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}
